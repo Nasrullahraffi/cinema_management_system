@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - Cinema Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+         :root {
+            --primary-color: #e50914;
+            --dark-bg: #141414;
+            --card-bg: #1f1f1f;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background-color: #000 !important;
+        }
+        
+        .navbar-brand {
+            color: var(--primary-color) !important;
+            font-weight: bold;
+        }
+        
+        .nav-link {
+            color: #fff !important;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-color) !important;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: none;
+            margin-bottom: 1rem;
+        }
+        
+        .card-header {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary-color), #b20710);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .stats-card p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .table {
+            color: #fff;
+        }
+        
+        .table thead th {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .table td {
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        
+        .card-header h5 {
+            color: #ffffff;
+        }
+        
+        .card-body {
+            color: #ffffff;
+        }
+        
+        .text-muted {
+            color: #aaaaaa !important;
+        }
+        
+        h2, h3, h4, h5, h6 {
+            color: #ffffff;
+        }
+        
+        p {
+            color: #ffffff;
+        }
+        
+        .progress {
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-bar {
+            background-color: var(--primary-color);
+        }
+        
+        footer {
+            background-color: #000;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-film"></i> Cinema Manager</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/}">Home</a>
+                <a class="nav-link" th:href="@{/movies}">Movies</a>
+                <a class="nav-link" th:href="@{/theaters}">Theaters</a>
+                <a class="nav-link" th:href="@{/showtimes}">Showtimes</a>
+                <a class="nav-link" th:href="@{/customers}">Customers</a>
+                <a class="nav-link" th:href="@{/bookings}">Bookings</a>
+                <a class="nav-link" th:href="@{/payments}">Payments</a>
+                <a class="nav-link active" th:href="@{/reports}">Reports</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <h2 class="mb-4"><i class="bi bi-graph-up"></i> Reports & Analytics</h2>
+
+        <!-- Dashboard Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <i class="bi bi-camera-reels fs-2"></i>
+                    <h2 th:text="${dashboard?.totalMovies} ?: 0">0</h2>
+                    <p>Active Movies</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #17a2b8, #117a8b);">
+                    <i class="bi bi-people fs-2"></i>
+                    <h2 th:text="${dashboard?.totalCustomers} ?: 0">0</h2>
+                    <p>Total Customers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);">
+                    <i class="bi bi-ticket-perforated fs-2"></i>
+                    <h2 th:text="${dashboard?.todayBookings} ?: 0">0</h2>
+                    <p>Today's Bookings</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #ffc107, #d39e00);">
+                    <i class="bi bi-currency-dollar fs-2"></i>
+                    <h2>$<span th:text="${dashboard?.monthlyRevenue} ?: '0.00'">0.00</span></h2>
+                    <p>Monthly Revenue</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Top Movies -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-trophy"></i> Top Performing Movies</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Bookings</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="movie : ${topMovies}">
+                                    <td th:text="${movie.movieTitle}">Movie Title</td>
+                                    <td th:text="${movie.totalBookings}">10</td>
+                                    <td>$<span th:text="${movie.totalRevenue}">120.00</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(topMovies)}">
+                                    <td colspan="3" class="text-center text-muted">No data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Membership Distribution -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-people"></i> Customer Membership Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${customerAnalytics?.membershipDistribution != null}">
+                            <div class="mb-3" th:each="entry : ${customerAnalytics.membershipDistribution}">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span th:text="${entry.key}">REGULAR</span>
+                                    <span th:text="${entry.value}">10</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" th:style="'width: ' + ${customerAnalytics.totalCustomers > 0 ? (entry.value * 100 / customerAnalytics.totalCustomers) : 0} + '%'">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${customerAnalytics?.membershipDistribution == null}" class="text-center text-muted">
+                            No data available
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Payment Method Analysis -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-credit-card"></i> Payment Method Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${paymentAnalysis?.revenueByMethod != null}">
+                            <div class="mb-3" th:each="entry : ${paymentAnalysis.revenueByMethod}">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span th:text="${entry.key}">CASH</span>
+                                    <span>$<span th:text="${entry.value}">100.00</span></span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" th:classappend="${entry.key == 'CASH' ? 'bg-success' : (entry.key == 'CREDIT_CARD' ? 'bg-info' : 'bg-warning')}" th:style="'width: ' + ${paymentAnalysis.percentageByMethod?.get(entry.key) ?: 0} + '%'">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-3 border-top border-secondary">
+                                <strong>Total Revenue: </strong>
+                                <span class="text-success">$<span th:text="${paymentAnalysis.totalRevenue}">0.00</span></span>
+                            </div>
+                        </div>
+                        <div th:if="${paymentAnalysis?.revenueByMethod == null}" class="text-center text-muted">
+                            No payment data available
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Customers -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-star"></i> Top Customers by Loyalty Points</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Membership</th>
+                                    <th>Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="customer : ${customerAnalytics?.topCustomersByPoints}">
+                                    <td th:text="${customer.name}">John Doe</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${customer.membership.toString() == 'PLATINUM' ? 'bg-dark' : 
+                                                              (customer.membership.toString() == 'GOLD' ? 'bg-warning text-dark' : 
+                                                              (customer.membership.toString() == 'SILVER' ? 'bg-secondary' : 'bg-light text-dark'))}" th:text="${customer.membership}">GOLD</span>
+                                    </td>
+                                    <td th:text="${customer.points}">2500</td>
+                                </tr>
+                                <tr th:if="${customerAnalytics?.topCustomersByPoints == null or #lists.isEmpty(customerAnalytics.topCustomersByPoints)}">
+                                    <td colspan="3" class="text-center text-muted">No data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Endpoints Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-code-slash"></i> REST API Endpoints</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">The following REST API endpoints are available for integration:</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Movies</h6>
+                        <ul class="list-unstyled small">
+                            <li><code>GET /api/movies</code></li>
+                            <li><code>POST /api/movies</code></li>
+                            <li><code>PUT /api/movies/{id}</code></li>
+                            <li><code>DELETE /api/movies/{id}</code></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Bookings</h6>
+                        <ul class="list-unstyled small">
+                            <li><code>GET /api/bookings</code></li>
+                            <li><code>POST /api/bookings</code></li>
+                            <li><code>POST /api/bookings/{id}/confirm</code></li>
+                            <li><code>POST /api/bookings/{id}/cancel</code></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Reports</h6>
+                        <ul class="list-unstyled small">
+                            <li><code>GET /api/reports/dashboard</code></li>
+                            <li><code>GET /api/reports/revenue/daily</code></li>
+                            <li><code>GET /api/reports/movies/top</code></li>
+                            <li><code>GET /api/reports/customers/analytics</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center">
+        <p class="mb-0">&copy; 2024 Cinema Management System - University Project</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

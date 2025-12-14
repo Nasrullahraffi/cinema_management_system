@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Payment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+         :root {
+            --primary-color: #e50914;
+            --dark-bg: #141414;
+            --card-bg: #1f1f1f;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background-color: #000 !important;
+        }
+        
+        .navbar-brand {
+            color: var(--primary-color) !important;
+            font-weight: bold;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: none;
+        }
+        
+        .form-control,
+        .form-select {
+            background-color: #2d2d2d;
+            border-color: #404040;
+            color: #fff;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #3d3d3d;
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        .form-label {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        .card-header {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        
+        .card-header h5 {
+            color: #ffffff;
+        }
+        
+        .card-body {
+            color: #ffffff;
+        }
+        
+        .text-muted {
+            color: #bbbbbb !important;
+        }
+        
+        h6.text-muted {
+            color: #cccccc !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .summary-total {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        footer {
+            background-color: #000;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-film"></i> Cinema Manager</a>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card" th:if="${booking != null}">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-credit-card"></i> Process Payment</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Booking Summary -->
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-3">Booking Summary</h6>
+                            <div class="summary-item">
+                                <span>Booking Reference:</span>
+                                <code th:text="${booking.bookingReference}">BK123</code>
+                            </div>
+                            <div class="summary-item">
+                                <span>Customer:</span>
+                                <span th:text="${booking.customer.name}">John Doe</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Movie:</span>
+                                <span th:text="${booking.showtime.movie.title}">Movie Title</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Showtime:</span>
+                                <span th:text="${#temporals.format(booking.showtime.startTime, 'MMM dd, yyyy HH:mm')}">Dec 14, 10:00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Theater:</span>
+                                <span th:text="${booking.showtime.theater.name}">Theater 1</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Seats:</span>
+                                <span th:text="${booking.numberOfSeats}">2</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Subtotal:</span>
+                                <span>$<span th:text="${booking.totalAmount}">24.00</span></span>
+                            </div>
+                            <div class="summary-item" th:if="${booking.discountAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                                <span>Discount:</span>
+                                <span class="text-success">-$<span th:text="${booking.discountAmount}">2.40</span></span>
+                            </div>
+                            <div class="summary-item summary-total">
+                                <span>Total:</span>
+                                <span>$<span th:text="${booking.finalAmount}">21.60</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Form -->
+                        <form th:action="@{/payments/process}" method="post">
+                            <input type="hidden" name="bookingId" th:value="${booking.id}">
+
+                            <div class="mb-3">
+                                <label class="form-label">Payment Method *</label>
+                                <select class="form-select" name="paymentMethod" required>
+                                    <option th:each="method : ${paymentMethods}" th:value="${method}" th:text="${method}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Card Last 4 Digits (for card payments)</label>
+                                <input type="text" class="form-control" name="cardLastFour" maxlength="4" pattern="\d{4}" placeholder="1234">
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg"></i> Complete Payment
+                                </button>
+                                <a th:href="@{/bookings}" class="btn btn-secondary">
+                                    <i class="bi bi-x-lg"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="alert alert-danger" th:if="${booking == null}">
+                    <i class="bi bi-exclamation-triangle"></i> Booking not found.
+                    <a th:href="@{/bookings}" class="alert-link">Return to bookings</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center">
+        <p class="mb-0">&copy; 2024 Cinema Management System</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
